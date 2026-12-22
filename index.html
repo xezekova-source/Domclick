@@ -81,8 +81,8 @@ small{font:400 16px/18px TextSB,sans-serif;opacity:.4;margin-top:6px}
 #ads article div{position:absolute;right:4px;bottom:4px;border-radius:12px;display:flex;align-items:center;padding:0 8px;gap:4px;color:#262626;background:var(--surface);font-size:12px;line-height:20px;letter-spacing:0}
 #ads article img{width:16px}
 #ads article>img{position:absolute;right:0;top:0;width:158.78px;height:92px;object-fit:cover;border-radius:12px}
-#panel{position:relative;pointer-events:auto;background:var(--surface);border-radius:20px 20px 0 0}
-#panel>div,#panel>section{background:white;border-radius:20px;display:flex;padding:var(--gutter)}
+#panel{--section-radius:32px;position:relative;pointer-events:auto;background:var(--surface);border-radius:var(--section-radius) var(--section-radius) 0 0}
+#panel>div,#panel>section{background:white;border-radius:var(--section-radius);display:flex;padding:var(--gutter)}
 .search{gap:8px;color:var(--muted);letter-spacing:-.32px}
 .search div{display:flex;align-items:center;gap:8px;background:var(--surface);height:56px;padding:0 20px;border-radius:20px}
 .search div:first-child{flex:1}
@@ -101,11 +101,11 @@ small{font:400 16px/18px TextSB,sans-serif;opacity:.4;margin-top:6px}
 .art{position:absolute;height:auto}
 .buy img{left:-.5px;top:16px;width:173px;rotate:-1.79deg}
 .let img{left:calc(50% - 73.25px);top:6px;width:118px}
-.sell img{left:-8.5px;top:-13px;width:98px}
+.sell img{left:-8.5px;top:-13px;width:98px;clip-path:inset(0 0 .564px)}
 .rent img{left:21.3px;top:-7.2px;width:138px}
 .mortgage img{left:calc(50% - 70.99px);top:-11px;width:148px;rotate:4.44deg}
 .build img{left:16.31px;top:-5.69px;width:130.23px}
-#panel #recommend{border-radius:20px 20px 0 0;flex-direction:column;gap:16px;padding:var(--gutter) var(--gutter) max(58px,var(--safe));position:relative}
+#panel #recommend{border-radius:var(--section-radius) var(--section-radius) 0 0;flex-direction:column;gap:16px;padding:var(--gutter) var(--gutter) max(58px,var(--safe));position:relative}
 h2{font:600 20px/28px DisplaySB,sans-serif;letter-spacing:0;margin:0}
 .columns>div{gap:var(--column-gap)}
 .columns{letter-spacing:0}
@@ -362,7 +362,7 @@ display(0)
 all('#housePager button').forEach((b,i)=>b.onclick=()=>change(i))
 // The header stays below the white panel, moving at a fraction of page speed.
 const rec=$('#recommend'),second=$('#left .batch2:not(.story)'),more=$('.more')
-const bentoImages=all('#categories img')
+const bentoImages=all('#categories img'),sellImage=$('.sell img')
 let lastShift=-1
 function scrollFrame(){
  const pos=scrollY/scale
@@ -371,7 +371,11 @@ function scrollFrame(){
  const shift=reduce?0:Math.round(clamp(pos/60,0,10)*density)/density
  if(shift!==lastShift){
   lastShift=shift
-  for(const img of bentoImages)img.style.transform='translate3d(0,'+(-shift)+'px,0)'
+  for(const img of bentoImages){
+   // The sell artwork lands at the design coordinates when the grid scrolls into view.
+   const dy=img===sellImage&&!reduce?10-shift:-shift
+   img.style.transform='translate3d(0,'+dy+'px,0)'
+  }
  }
  if(rec.getBoundingClientRect().top<innerHeight-65*scale)rec.classList.add('wave1')
  if(second.getBoundingClientRect().top<innerHeight-15*scale)rec.classList.add('wave2')
